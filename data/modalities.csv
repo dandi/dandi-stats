@@ -1,5 +1,5 @@
 modality,access,count
-behavior,EMBARGOED,26
+behavior,EMBARGOED,27
 behavior,OPEN,153
 extracellularephys,EMBARGOED,50
 extracellularephys,OPEN,256
@@ -11,7 +11,7 @@ intracellularephys,EMBARGOED,5
 intracellularephys,OPEN,70
 microscopy,EMBARGOED,2
 microscopy,OPEN,27
-opticalphysiology,EMBARGOED,23
+opticalphysiology,EMBARGOED,24
 opticalphysiology,OPEN,132
-optogenetics,EMBARGOED,4
+optogenetics,EMBARGOED,5
 optogenetics,OPEN,17

@@ -2,7 +2,7 @@ modality,access,count
 behavior,EMBARGOED,27
 behavior,OPEN,153
 extracellularephys,EMBARGOED,50
-extracellularephys,OPEN,256
+extracellularephys,OPEN,257
 eyetracking,EMBARGOED,5
 eyetracking,OPEN,21
 fiberphotometry,EMBARGOED,5
@@ -10,7 +10,7 @@ fiberphotometry,OPEN,6
 intracellularephys,EMBARGOED,5
 intracellularephys,OPEN,70
 microscopy,EMBARGOED,2
-microscopy,OPEN,27
+microscopy,OPEN,26
 opticalphysiology,EMBARGOED,24
 opticalphysiology,OPEN,132
 optogenetics,EMBARGOED,5

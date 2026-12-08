@@ -1,5 +1,6 @@
 species,access,count
 Ant,OPEN,2
+Apis mellifera - Honey bee,OPEN,1
 C. elegans,OPEN,9
 Caenorhabditis elegans - Roundworm,OPEN,1
 Canis lupus familiaris - Dog,OPEN,1
@@ -19,7 +20,7 @@ Marmoset,OPEN,2
 Meriones unguiculatus,OPEN,1
 Microtus ochrogaster - Prairie voles,OPEN,1
 Mouse,EMBARGOED,47
-Mouse,OPEN,290
+Mouse,OPEN,292
 Pig,OPEN,1
 Polistes fuscatus,OPEN,1
 Rabbit,OPEN,3

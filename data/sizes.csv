@@ -1,7 +1,7 @@
 bin_left,bin_right,access,count
 2.0,2.5,OPEN,0
-2.5,3.0,OPEN,1
-3.0,3.5,OPEN,0
+2.5,3.0,OPEN,0
+3.0,3.5,OPEN,1
 3.5,4.0,OPEN,1
 4.0,4.5,OPEN,1
 4.5,5.0,OPEN,0

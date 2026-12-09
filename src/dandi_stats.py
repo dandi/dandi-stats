@@ -47,20 +47,33 @@ neurodata_replacement = {
     "fiberphotometry": ["FiberPhotometryResponseSeries", "FiberPhotometryTable", "fiber photometry", "fiber photometry approach"],
 }
 
-microscopy_suffixes = [
-    "2PE", "BF", "CARS", "CONF", "DIC", "DF", "FLUO", "MPE", "NLO",
-    "OCT", "PC", "PLI", "SEM", "SPIM", "SR", "TEM", "XPCT", "uCT",
-]
-microscopy_pattern = re.compile(
-    rf"_({'|'.join(microscopy_suffixes)})\.(ome\.tif|ome\.btf|ome\.zarr|tif|png)$"
-)
+# Imaging modalities detected from BIDS file names. Microscopy suffixes are
+# grouped by imaging physics; NIfTI is included because BIDS derivatives and
+# some raw OCT/light-sheet data are stored as .nii/.nii.gz.
+image_extensions = r"\.(ome\.tif|ome\.btf|ome\.zarr|tif|png|nii|nii\.gz)$"
+imaging_patterns = {
+    # Anatomical and diffusion MRI: NIfTI images under BIDS anat/ or dwi/ folders
+    "mri": re.compile(r"(^|/)(anat|dwi)/.*\.nii(\.gz)?$"),
+    # e.g. light-sheet (SPIM), PS-OCT (OCT), confocal, fluorescence, bright-field
+    "opticalimaging": re.compile(
+        r"_(2PE|BF|CARS|CONF|DIC|DF|FLUO|MPE|NLO|OCT|PC|PLI|SPIM|SR)" + image_extensions
+    ),
+    # e.g. HiP-CT (XPCT), micro-CT (uCT), CT
+    "xray": re.compile(r"_(XPCT|uCT|CT)" + image_extensions),
+    "electronmicroscopy": re.compile(r"_(SEM|TEM)" + image_extensions),
+}
 
-def has_microscopy(metadata, assets):
+def detect_imaging(metadata, assets):
     standards = [s.get("name", "") for s in metadata["assetsSummary"].get("dataStandard") or []]
     if not any("BIDS" in s or "NGFF" in s for s in standards):
-        return False
+        return dict.fromkeys(imaging_patterns, False)
 
-    return any(microscopy_pattern.search(asset.path) for asset in assets)
+    # Skip bundled Python environments, which can ship BIDS example files
+    paths = [asset.path for asset in assets if "site-packages/" not in asset.path]
+    return {
+        modality: any(pattern.search(path) for path in paths)
+        for modality, pattern in imaging_patterns.items()
+    }
 
 data = defaultdict(list)
 asset_sizes = defaultdict(int)
@@ -94,7 +107,8 @@ for dandiset in tqdm(dandisets):
 
         for modality, ndtypes in neurodata_replacement.items():
             data[modality].append(any(x.lower() in modality_labels for x in ndtypes))
-        data["microscopy"].append(has_microscopy(metadata, assets))
+        for modality, present in detect_imaging(metadata, assets).items():
+            data[modality].append(present)
 
         for asset in assets:
             asset_sizes[(asset.modified.strftime("%Y-%m"), access)] += asset.size
@@ -159,7 +173,7 @@ histogram_by_access(log_subjects, subject_edges).to_csv("data/subjects.csv", ind
       .to_csv("data/species.csv", index=False)
 )
 
-modality_cols = list(neurodata_replacement) + ["microscopy"]
+modality_cols = list(neurodata_replacement) + list(imaging_patterns)
 (
     df[modality_cols + ["access"]]
       .melt(id_vars="access", var_name="modality", value_name="present")

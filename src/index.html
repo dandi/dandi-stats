@@ -252,13 +252,13 @@ const traceF_open = {
 
 // ---- Plot G: modality bar chart ----
 const modalityNames = {
-  extracellularephys: 'Extracellular<br>ephys',
-  intracellularephys: 'Intracellular<br>ephys',
-  opticalphysiology:  'Optical<br>physiology',
+  extracellularephys: 'Extracellular ephys',
+  intracellularephys: 'Intracellular ephys',
+  opticalphysiology:  'Optical physiology',
   behavior:           'Behavior',
   eyetracking:        'Eye tracking',
   optogenetics:       'Optogenetics',
-  fiberphotometry:    'Fiber<br>photometry',
+  fiberphotometry:    'Fiber photometry',
   microscopy:         'Microscopy',
 };
 const modKeys = Object.keys(modalityNames);
@@ -329,17 +329,17 @@ const layout = {
   annotations: [
     { text: '<b>a</b>', xref:'paper', yref:'paper', x:-0.107, y:1.03, showarrow:false, font:{size:FS_PANEL} },
     { text: '<b>b</b>', xref:'paper', yref:'paper', x:-0.107, y:0.772, showarrow:false, font:{size:FS_PANEL} },
-    { text: '<b>c</b>', xref:'paper', yref:'paper', x:0.464, y:0.772, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>c</b>', xref:'paper', yref:'paper', x:0.431, y:0.772, showarrow:false, font:{size:FS_PANEL} },
     { text: '<b>d</b>', xref:'paper', yref:'paper', x:-0.107, y:0.496, showarrow:false, font:{size:FS_PANEL} },
-    { text: '<b>e</b>', xref:'paper', yref:'paper', x:0.464, y:0.496, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>e</b>', xref:'paper', yref:'paper', x:0.431, y:0.496, showarrow:false, font:{size:FS_PANEL} },
     { text: '<b>f</b>', xref:'paper', yref:'paper', x:-0.107, y:0.22, showarrow:false, font:{size:FS_PANEL} },
-    { text: '<b>g</b>', xref:'paper', yref:'paper', x:0.464, y:0.22, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>g</b>', xref:'paper', yref:'paper', x:0.431, y:0.22, showarrow:false, font:{size:FS_PANEL} },
   ],
 
   // B - cumulative datasets
   xaxis: {
     ...axBase,
-    domain: [0.0, 0.44], anchor: 'y',
+    domain: [0.0, 0.40], anchor: 'y',
     type: 'date',
     tick0: '2020-01-01', dtick: 'M12', tickformat: '%Y',
     range: ['2020-01-01', lastDate],
@@ -355,7 +355,7 @@ const layout = {
   // C - cumulative size
   xaxis2: {
     ...axBase,
-    domain: [0.58, 1.0], anchor: 'y2',
+    domain: [0.59, 1.0], anchor: 'y2',
     type: 'date',
     tick0: '2020-01-01', dtick: 'M12', tickformat: '%Y',
     range: ['2020-01-01', lastDate],
@@ -371,7 +371,7 @@ const layout = {
   // D - size distribution
   xaxis3: {
     ...axBase,
-    domain: [0.0, 0.44], anchor: 'y3',
+    domain: [0.0, 0.40], anchor: 'y3',
     tickmode: 'array',
     tickvals: [3, 6, 9, 12, 15],
     ticktext: ['KB', 'MB', 'GB', 'TB', 'PB'],
@@ -388,7 +388,7 @@ const layout = {
   // E - subjects distribution
   xaxis4: {
     ...axBase,
-    domain: [0.58, 1.0], anchor: 'y4',
+    domain: [0.59, 1.0], anchor: 'y4',
     tickmode: 'array',
     tickvals: [0, 1, 2, 3],
     ticktext: ['1', '10', '100', '1000'],
@@ -405,7 +405,7 @@ const layout = {
   // F - species (horizontal bars)
   xaxis5: {
     ...yBase,
-    domain: [0.0, 0.44], anchor: 'y5',
+    domain: [0.0, 0.40], anchor: 'y5',
     title: { text: 'Datasets (#)', font: { size: FS_AXIS } },
     range: [0, efMax], dtick: efDtick,
   },
@@ -417,7 +417,7 @@ const layout = {
   // G - modality (horizontal bars)
   xaxis6: {
     ...yBase,
-    domain: [0.58, 1.0], anchor: 'y6',
+    domain: [0.59, 1.0], anchor: 'y6',
     title: { text: 'Datasets (#)', font: { size: FS_AXIS } },
     range: [0, efMax], dtick: efDtick,
   },

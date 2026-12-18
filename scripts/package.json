@@ -1,0 +1,15 @@
+{
+  "name": "dandi-stats-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Helper scripts for dandi-stats images",
+  "scripts": {
+    "globe": "node make-globe.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "d3-geo": "3.1.2"
+  }
+}

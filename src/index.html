@@ -33,13 +33,20 @@
       margin: 0 auto;
     }
     #plot { width: 100%; }
-    footer {
-      border-top: 1px solid #000;
-      background: #fff;
+    /* The two bars that bracket the page. The negative side margins cancel
+       the body's, so each one runs the full width of the window. */
+    header, footer {
       padding: 10px 32px;
-      margin: 32px -32px -24px;
       display: flex;
       align-items: center;
+    }
+    header {
+      border-bottom: 1px solid #000;
+      margin: -24px -32px 24px;
+    }
+    footer {
+      border-top: 1px solid #000;
+      margin: 32px -32px -24px;
       justify-content: space-between;
       gap: 16px;
       font-size: 13px;
@@ -48,9 +55,10 @@
     footer a {
       color: inherit;
       text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    }
+    /* U+FE0E keeps the arrow as text where a platform has an emoji form. */
+    footer a::after {
+      content: ' \2197\FE0E';
     }
     footer a:hover {
       color: #000;
@@ -59,7 +67,7 @@
   </style>
 </head>
 <body>
-<header style="border-bottom: 1px solid #000; padding: 10px 32px; margin: -24px -32px 24px; display: flex; align-items: center;">
+<header>
   <a href="https://dandiarchive.org/" target="_blank" rel="noopener">
     <img src="https://raw.githubusercontent.com/dandi/dandi-archive/master/web/src/assets/logo.svg" alt="DANDI Archive" style="height: 40px; display: block;">
   </a>
@@ -71,7 +79,7 @@
 
 <footer>
   <span id="last-updated">Updated daily</span>
-  <a href="https://github.com/dandi/dandi-stats" target="_blank" rel="noopener">GitHub<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+  <a href="https://github.com/dandi/dandi-stats" target="_blank" rel="noopener">GitHub</a>
 </footer>
 
 <script>
@@ -99,8 +107,7 @@ Promise.all(csvFiles.map(f => fetch(f)))
     if (lastMod) {
       const d = new Date(lastMod);
       if (!isNaN(d)) {
-        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        const label = `${months[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+        const label = d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
         document.getElementById('last-updated').textContent = `Updated daily, last on ${label}`;
       }
     }

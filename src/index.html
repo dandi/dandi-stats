@@ -501,6 +501,13 @@ function mobileOverrides() {
       font: { size: 11 },
     };
   });
+  // The modality names are on one line on desktop; wrap the long ones so
+  // they fit the narrower left margin.
+  Object.assign(o.yaxis6, {
+    tickmode: 'array',
+    tickvals: modPlotLabels,
+    ticktext: modPlotLabels.map(l => l.length > 12 ? l.replace(' ', '<br>') : l),
+  });
   return o;
 }
 

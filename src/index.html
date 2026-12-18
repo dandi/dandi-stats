@@ -65,7 +65,7 @@
   </a>
 </header>
 <main>
-<h1 id="page-title">DANDI Archive Summary</h1>
+<h1>DANDI Archive Summary</h1>
 <div id="plot"></div>
 </main>
 
@@ -99,13 +99,9 @@ Promise.all(csvFiles.map(f => fetch(f)))
     if (lastMod) {
       const d = new Date(lastMod);
       if (!isNaN(d)) {
-        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         const label = `${months[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
-        const title = `DANDI Archive Summary (${label})`;
-        document.getElementById('page-title').textContent = title;
-        document.title = title;
-        const short = `${months[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
-        document.getElementById('last-updated').textContent = `Updated daily, last on ${short}`;
+        document.getElementById('last-updated').textContent = `Updated daily, last on ${label}`;
       }
     }
     return Promise.all([...responses.map(r => r.text()), panelAReady]);

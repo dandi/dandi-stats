@@ -94,6 +94,10 @@ function parseCSV(text) {
   });
 }
 
+const FS_TICK  = 16;
+const FS_AXIS  = 17.5;
+const FS_PANEL = 20.5;
+
 const OPEN_COLOR = '#0072B2';
 const EMB_COLOR  = '#E69F00';
 const OPEN_FILL  = 'rgba(0,114,178,0.40)';
@@ -137,7 +141,7 @@ const axBase = {
   showline: true, linecolor: '#000000', linewidth: 0.8,
   ticks: 'outside', ticklen: 4, tickwidth: 0.8, tickcolor: '#000000',
   showgrid: false, zeroline: false, mirror: false,
-  tickfont: { size: 13 },
+  tickfont: { size: FS_TICK },
 };
 const yBase = {
   ...axBase,
@@ -308,28 +312,28 @@ const layout = {
   bargap: 0.3,
   paper_bgcolor: '#fff',
   plot_bgcolor: '#fff',
-  font: { family: 'sans-serif', size: 12, color: '#000000' },
+  font: { family: 'sans-serif', size: FS_TICK, color: '#000000' },
   height: 1600,
-  margin: { t: 50, b: 80, l: 100, r: 20 },
+  margin: { t: 50, b: 80, l: 116, r: 20 },
 
   images: [panelAImage],
 
   // per-subplot legends (embargoed listed above open, matching the stacks)
-  legend:  { x: 0.01, y: 0.742, xanchor: 'left', yanchor: 'top', traceorder: 'reversed', font: { size: 13 } },
-  legend2: { x: 0.59, y: 0.742, xanchor: 'left', yanchor: 'top', traceorder: 'reversed', font: { size: 13 } },
-  legend3: { x: 0.44, y: 0.466, xanchor: 'right', yanchor: 'top', traceorder: 'reversed', font: { size: 13 } },
-  legend4: { x: 1.00, y: 0.466, xanchor: 'right', yanchor: 'top', traceorder: 'reversed', font: { size: 13 } },
-  legend5: { x: 0.44, y: 0.01, xanchor: 'right', yanchor: 'bottom', traceorder: 'reversed', font: { size: 13 } },
-  legend6: { x: 1.00, y: 0.01, xanchor: 'right', yanchor: 'bottom', traceorder: 'reversed', font: { size: 13 } },
+  legend:  { x: 0.01, y: 0.742, xanchor: 'left', yanchor: 'top', traceorder: 'reversed', font: { size: FS_TICK } },
+  legend2: { x: 0.59, y: 0.742, xanchor: 'left', yanchor: 'top', traceorder: 'reversed', font: { size: FS_TICK } },
+  legend3: { x: 0.44, y: 0.466, xanchor: 'right', yanchor: 'top', traceorder: 'reversed', font: { size: FS_TICK } },
+  legend4: { x: 1.00, y: 0.466, xanchor: 'right', yanchor: 'top', traceorder: 'reversed', font: { size: FS_TICK } },
+  legend5: { x: 0.44, y: 0.01, xanchor: 'right', yanchor: 'bottom', traceorder: 'reversed', font: { size: FS_TICK } },
+  legend6: { x: 1.00, y: 0.01, xanchor: 'right', yanchor: 'bottom', traceorder: 'reversed', font: { size: FS_TICK } },
 
   annotations: [
-    { text: '<b>A</b>', xref:'paper', yref:'paper', x:-0.05, y:1.03, showarrow:false, font:{size:20} },
-    { text: '<b>B</b>', xref:'paper', yref:'paper', x:-0.05, y:0.772, showarrow:false, font:{size:20} },
-    { text: '<b>C</b>', xref:'paper', yref:'paper', x:0.53,  y:0.772, showarrow:false, font:{size:20} },
-    { text: '<b>D</b>', xref:'paper', yref:'paper', x:-0.05, y:0.496, showarrow:false, font:{size:20} },
-    { text: '<b>E</b>', xref:'paper', yref:'paper', x:0.53,  y:0.496, showarrow:false, font:{size:20} },
-    { text: '<b>F</b>', xref:'paper', yref:'paper', x:-0.05, y:0.22, showarrow:false, font:{size:20} },
-    { text: '<b>G</b>', xref:'paper', yref:'paper', x:0.53,  y:0.22, showarrow:false, font:{size:20} },
+    { text: '<b>A</b>', xref:'paper', yref:'paper', x:-0.05, y:1.03, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>B</b>', xref:'paper', yref:'paper', x:-0.05, y:0.772, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>C</b>', xref:'paper', yref:'paper', x:0.53,  y:0.772, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>D</b>', xref:'paper', yref:'paper', x:-0.05, y:0.496, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>E</b>', xref:'paper', yref:'paper', x:0.53,  y:0.496, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>F</b>', xref:'paper', yref:'paper', x:-0.05, y:0.22, showarrow:false, font:{size:FS_PANEL} },
+    { text: '<b>G</b>', xref:'paper', yref:'paper', x:0.53,  y:0.22, showarrow:false, font:{size:FS_PANEL} },
   ],
 
   // B - cumulative datasets
@@ -339,13 +343,13 @@ const layout = {
     type: 'date',
     tick0: '2020-01-01', dtick: 'M12', tickformat: '%Y',
     range: ['2020-01-01', lastDate],
-    title: { text: 'Date', font: { size: 16 } },
+    title: { text: 'Date', font: { size: FS_AXIS } },
   },
   yaxis: {
     ...yBase,
     domain: [0.552, 0.742], anchor: 'x',
     rangemode: 'tozero',
-    title: { text: 'Datasets (#)', font: { size: 16 } },
+    title: { text: 'Datasets (#)', font: { size: FS_AXIS } },
   },
 
   // C - cumulative size
@@ -355,13 +359,13 @@ const layout = {
     type: 'date',
     tick0: '2020-01-01', dtick: 'M12', tickformat: '%Y',
     range: ['2020-01-01', lastDate],
-    title: { text: 'Date', font: { size: 16 } },
+    title: { text: 'Date', font: { size: FS_AXIS } },
   },
   yaxis2: {
     ...yBase,
     domain: [0.552, 0.742], anchor: 'x2',
     rangemode: 'tozero',
-    title: { text: 'Size (PB)', font: { size: 16 } },
+    title: { text: 'Size (PB)', font: { size: FS_AXIS } },
   },
 
   // D - size distribution
@@ -372,12 +376,12 @@ const layout = {
     tickvals: [3, 6, 9, 12, 15],
     ticktext: ['KB', 'MB', 'GB', 'TB', 'PB'],
     range: [2, 16],
-    title: { text: 'Dataset size', font: { size: 16 } },
+    title: { text: 'Dataset size', font: { size: FS_AXIS } },
   },
   yaxis3: {
     ...yBase,
     domain: [0.276, 0.466], anchor: 'x3',
-    title: { text: 'Datasets (#)', font: { size: 16 } },
+    title: { text: 'Datasets (#)', font: { size: FS_AXIS } },
     range: [0, cdMax], dtick: cdDtick,
   },
 
@@ -389,12 +393,12 @@ const layout = {
     tickvals: [0, 1, 2, 3],
     ticktext: ['1', '10', '100', '1000'],
     range: [0, 4],
-    title: { text: 'Number of subjects', font: { size: 16 } },
+    title: { text: 'Number of subjects', font: { size: FS_AXIS } },
   },
   yaxis4: {
     ...yBase,
     domain: [0.276, 0.466], anchor: 'x4',
-    title: { text: 'Datasets (#)', font: { size: 16 } },
+    title: { text: 'Datasets (#)', font: { size: FS_AXIS } },
     range: [0, cdMax], dtick: cdDtick,
   },
 
@@ -402,7 +406,7 @@ const layout = {
   xaxis5: {
     ...yBase,
     domain: [0.0, 0.44], anchor: 'y5',
-    title: { text: 'Datasets (#)', font: { size: 16 } },
+    title: { text: 'Datasets (#)', font: { size: FS_AXIS } },
     range: [0, efMax], dtick: efDtick,
   },
   yaxis5: {
@@ -414,7 +418,7 @@ const layout = {
   xaxis6: {
     ...yBase,
     domain: [0.58, 1.0], anchor: 'y6',
-    title: { text: 'Datasets (#)', font: { size: 16 } },
+    title: { text: 'Datasets (#)', font: { size: FS_AXIS } },
     range: [0, efMax], dtick: efDtick,
   },
   yaxis6: {

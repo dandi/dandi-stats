@@ -33,6 +33,29 @@
       margin: 0 auto;
     }
     #plot { width: 100%; }
+    footer {
+      border-top: 1px solid #000;
+      background: #fff;
+      padding: 10px 32px;
+      margin: 32px -32px -24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: #555;
+    }
+    footer a {
+      color: #555;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    footer a:hover {
+      color: #1a1a1a;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -45,6 +68,11 @@
 <h1 id="page-title">DANDI Archive Summary</h1>
 <div id="plot"></div>
 </main>
+
+<footer>
+  <span id="last-updated">Updated daily</span>
+  <a href="https://github.com/dandi/dandi-stats" target="_blank" rel="noopener">GitHub<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+</footer>
 
 <script>
 const csvFiles = [
@@ -76,6 +104,8 @@ Promise.all(csvFiles.map(f => fetch(f)))
         const title = `DANDI Archive Summary (${label})`;
         document.getElementById('page-title').textContent = title;
         document.title = title;
+        const short = `${months[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+        document.getElementById('last-updated').textContent = `Updated daily, last on ${short}`;
       }
     }
     return Promise.all([...responses.map(r => r.text()), panelAReady]);

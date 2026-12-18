@@ -1,9 +1,12 @@
+import csv
+import io
 import os
 import re
 import pandas as pd
 import numpy as np
 from dandi.dandiapi import DandiAPIClient
-from collections import defaultdict
+from dandi.metadata.util import extract_species
+from collections import Counter, defaultdict
 from tqdm import tqdm
 
 client = DandiAPIClient()
@@ -22,12 +25,14 @@ species_replacement = {
     "Cricetulus griseus - Cricetulus aureus": "Hamster",
     "Procambarus clarkii - Red swamp crayfish": "Crayfish",
     "Caenorhabditis elegans": "C. elegans",
+    "Caenorhabditis elegans - Roundworm": "C. elegans",
     "Oryctolagus cuniculus - Rabbits": "Rabbit",
     "Ooceraea biroi - Clonal raider ant": "Ant",
     "Macaca mulatta - Rhesus monkey": "Macaque",
     "Rhesus monkey": "Macaque",
     "Macaca fascicularis - Cynomolgus monkeys": "Macaque",
     "Danio rerio - Zebra fish": "Zebra fish",
+    "Danio rerio - Leopard danio": "Zebra fish",
     "Macaca nemestrina - Pig-tailed macaque": "Macaque",
     "Macaca nemestrina - Pigtail macaque": "Macaque",
     "Macaca nemestrina": "Macaque",
@@ -35,6 +40,14 @@ species_replacement = {
     "Callithrix jacchus - Common marmoset": "Marmoset",
     "Bos taurus - Cattle": "Cattle",
     "Sus scrofa domesticus - Domestic pig": "Pig"
+}
+
+# Species of Dandisets whose assets carry none: neither NWB files nor a
+# participants.tsv with a species column. Map a Dandiset identifier to the
+# species name as dandi-cli writes it (see `extract_species`), for example
+# "000000": "Mus musculus - House mouse". The run prints the Dandisets that
+# still have no species, to fill this in.
+species_overrides = {
 }
 
 neurodata_replacement = {
@@ -62,7 +75,43 @@ def has_microscopy(metadata, assets):
 
     return any(microscopy_pattern.search(asset.path) for asset in assets)
 
+def species_from_participants(assets):
+    """
+    The species of the first participant that has one in a BIDS
+    participants.tsv among `assets`, the top-level table first, named as
+    dandi-cli names species, or None.
+
+    dandi-cli does not copy this column into the metadata of BIDS assets, so
+    `assetsSummary.species` lacks it for Dandisets without NWB files. A table
+    without the column is not taken to mean Homo sapiens, as BIDS would have
+    it, since Dandisets of other species leave it out as well.
+    """
+    tables = sorted(
+        (a for a in assets if a.path.rsplit("/", 1)[-1] == "participants.tsv"),
+        key=lambda a: a.path.count("/"),
+    )
+    for asset in tables:
+        try:
+            content = b"".join(asset.get_download_file_iter()())
+            rows = list(csv.DictReader(io.StringIO(content.decode("utf-8-sig")), delimiter="\t"))
+        except Exception:
+            continue
+        for row in rows:
+            row = {(k or "").strip().lower(): v for k, v in row.items()}
+            value = (row.get("species") or "").strip()
+            if not value or value.lower() == "n/a":
+                continue
+            try:
+                return extract_species({"species": value}).name
+            except Exception:
+                # A species dandi-cli does not know, or an NCBITaxon IRI it
+                # could not look up: keep the value as written
+                return value
+    return None
+
 data = defaultdict(list)
+species_sources = Counter()
+no_species = []
 asset_sizes = defaultdict(int)
 failed = []
 for dandiset in tqdm(dandisets):
@@ -77,8 +126,21 @@ for dandiset in tqdm(dandisets):
         data["size"].append(dandiset.draft_version.size)
         data["access"].append(access)
 
+        # Species: from the asset metadata (NWB files), else from
+        # species_overrides, else from a BIDS participants.tsv
         species = metadata["assetsSummary"].get("species")
-        data["species"].append(species[0]["name"] if species else np.nan)
+        if species:
+            species_name, source = species[0]["name"], "asset metadata"
+        elif species_name := species_overrides.get(dandiset.identifier):
+            source = "species_overrides"
+        elif species_name := species_from_participants(assets):
+            source = "participants.tsv"
+        else:
+            source = "none"
+            standards = [s.get("name", "") for s in metadata["assetsSummary"].get("dataStandard") or []]
+            no_species.append((dandiset.identifier, access, ", ".join(standards) or "no data standard"))
+        species_sources[source] += 1
+        data["species"].append(species_name or np.nan)
 
         data["numberOfSubjects"].append(metadata["assetsSummary"].get("numberOfSubjects", np.nan))
 
@@ -105,6 +167,12 @@ if failed:
     print(f"Skipped {len(failed)} dandiset(s) due to errors:")
     for identifier, err in failed:
         print(f"  {identifier}: {err}")
+
+print("Species taken from:", ", ".join(f"{k} {v}" for k, v in species_sources.most_common()))
+if no_species:
+    print(f"{len(no_species)} dandiset(s) have no species; add them to species_overrides:")
+    for identifier, access, standards in no_species:
+        print(f"  {identifier} ({access}): {standards}")
 
 df = pd.DataFrame(data)
 df = df.sort_values(

@@ -65,7 +65,7 @@
     header img { height: 40px; display: block; }
     @media (max-width: 700px) {
       body { margin: 16px; }
-      /* the stacked plot is taller; hold about its height before Plotly draws */
+      /* the stacked plot is taller */
       #plot { min-height: 2160px; }
       header { padding: 8px 16px; margin: -16px -16px 16px; }
       footer { padding: 10px 16px; margin: 32px -16px -16px; }
@@ -468,18 +468,15 @@ const layout = {
   },
 };
 
-// ---- mobile layout ----
-// On small screens the panels are stacked in a single column by overriding
-// the positions and font sizes of the desktop layout above. The query matches
-// the @media rule in the CSS so the page and the plot switch together.
-const mobileQuery = window.matchMedia('(max-width: 700px)');
+// ---- mobile layout: panels stacked in one column ----
+const mobileQuery = window.matchMedia('(max-width: 700px)');  // same as the CSS
 const isMobile = () => mobileQuery.matches;
-const PANEL_A_ASPECT = 988 / 236;  // width / height of img/panel-a.svg
+const PANEL_A_ASPECT = 988 / 236;  // img/panel-a.svg
 const plotDiv = document.getElementById('plot');
 
-// Panels top to bottom: plot height (px) and the axes/legend each one uses.
+// height (px), axes and legend of each panel, top to bottom
 const mobilePanels = [
-  { h: null },  // A: image, height follows the width
+  { h: null },  // A: height follows the width
   { h: 220, axes: ['xaxis',  'yaxis'],  legend: 'legend'  },  // B
   { h: 220, axes: ['xaxis2', 'yaxis2'], legend: 'legend2' },  // C
   { h: 220, axes: ['xaxis3', 'yaxis3'], legend: 'legend3' },  // D
@@ -492,18 +489,17 @@ function mobileOverrides() {
   const margin = { t: 40, b: 10, l: 90, r: 12 };
   const W = plotDiv.clientWidth;
   const plotW = Math.max(W - margin.l - margin.r, 1);
-  const LABEL_H = 34;  // row holding the panel letter above each panel
-  const AXIS_H  = 62;  // tick labels + axis title below each panel
+  const LABEL_H = 34;  // panel letter
+  const AXIS_H  = 62;  // tick labels and axis title
   const heights = mobilePanels.map(p => p.h ?? W / PANEL_A_ASPECT);
   const gaps    = mobilePanels.map(p => p.axes ? AXIS_H : 16);
   const total   = heights.reduce((s, h, i) => s + LABEL_H + h + gaps[i], 0);
   const toY = px => 1 - px / total;
-  const leftEdge = -margin.l / plotW;  // paper x of the container's left edge
+  const leftEdge = -margin.l / plotW;  // container's left edge
 
   const o = {
     height: Math.round(total + margin.t + margin.b), margin, annotations: [],
-    // Plotly cancels touch scrolling on charts while a drag mode is active,
-    // which makes the full-width stacked charts hard to scroll past.
+    // a drag mode blocks touch scrolling over the charts
     dragmode: false,
   };
   let px = 0;
@@ -520,7 +516,7 @@ function mobileOverrides() {
     o[xa] = { domain: [0, 1], tickfont: { size: 11 } };
     o[ya] = { domain: y, tickfont: { size: 11 } };
     p.axes.forEach(a => { if (layout[a].title) o[a].title = { font: { size: 13 } }; });
-    // keep each legend in the same corner of its panel as on desktop
+    // same corner as on desktop
     const lg = layout[p.legend];
     o[p.legend] = {
       x: lg.xanchor === 'left' ? 0.02 : 1.0,
@@ -528,8 +524,7 @@ function mobileOverrides() {
       font: { size: 11 },
     };
   });
-  // The modality names are on one line on desktop; wrap the long ones so
-  // they fit the narrower left margin.
+  // wrap long modality names to fit the left margin
   Object.assign(o.yaxis6, {
     tickmode: 'array',
     tickvals: modPlotLabels,
@@ -538,7 +533,7 @@ function mobileOverrides() {
   return o;
 }
 
-// Recursively merge plain objects; arrays and other values are replaced.
+// deep-merge plain objects; arrays are replaced
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 function merge(base, over) {
   const out = { ...base };
@@ -546,7 +541,7 @@ function merge(base, over) {
   return out;
 }
 
-// Plotly mutates the layout it is given, so always hand it a fresh copy.
+// a fresh copy each time, since Plotly mutates its layout
 const layoutFor = mobile => {
   const base = JSON.parse(JSON.stringify(layout));
   return mobile ? merge(base, mobileOverrides()) : base;
@@ -567,7 +562,7 @@ const downloadIcon = {
   path: 'M250,370 L80,210 L170,210 L170,60 L330,60 L330,210 L420,210 Z M60,420 L440,420 L440,470 L60,470 Z',
 };
 
-// Downloads always use the full two-column figure, even on small screens.
+// downloads always use the desktop figure
 const DESKTOP_EXPORT_WIDTH = 1300;
 function downloadFigure(gd, format) {
   const opts = { format, filename: 'dandi_archive_summary' };
@@ -594,11 +589,8 @@ Plotly.newPlot('plot', traces, layoutFor(mobileLayout), {
     },
   ],
 }).then(gd => {
-  // Switch between the stacked (mobile) and grid (desktop) layouts on resize.
-  // The mobile layout depends on the width (panel A's height), so it is
-  // rebuilt on every resize; the desktop layout only when crossing over.
-  // Height-only resizes (mobile browsers hiding the address bar while
-  // scrolling) are ignored.
+  // rebuild the layout when the width changes; mobile browsers also fire
+  // height-only resizes while scrolling
   let resizeTimer;
   let lastWidth = plotDiv.clientWidth;
   window.addEventListener('resize', () => {
@@ -615,8 +607,8 @@ Plotly.newPlot('plot', traces, layoutFor(mobileLayout), {
     }, 150);
   });
 
-  // With dragmode off Plotly no longer shows values on tap, so do it here.
-  // Deferred so Plotly's own tap handling doesn't clear the label.
+  // show values on tap, which Plotly skips with dragmode off; deferred so
+  // Plotly's own tap handling doesn't clear the label
   gd.addEventListener('click', e => {
     const target = e.target.closest('.nsewdrag[data-subplot]');
     if (!mobileLayout || !target) return;

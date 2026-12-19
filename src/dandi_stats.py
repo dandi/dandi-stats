@@ -113,6 +113,16 @@ df = df.sort_values(
 ).reset_index(drop=True)
 df["species"] = df["species"].replace(species_replacement)
 
+# Unmapped "Latin name - Common name" species keep just the common name, so
+# the labels fit the plot
+def common_name(name):
+    if isinstance(name, str) and " - " in name:
+        common = name.split(" - ", 1)[1]
+        return common[:1].upper() + common[1:]
+    return name
+
+df["species"] = df["species"].map(common_name)
+
 # Number of Dandisets created (plot B) and bytes of assets created/updated (plot C) per month
 df["period"] = pd.to_datetime(df["created"]).dt.to_period("M").astype(str)
 number_added = df.groupby(["period", "access"]).size()

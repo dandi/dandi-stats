@@ -517,12 +517,10 @@ function mobileOverrides() {
       font: { size: 11 },
     };
   });
-  // wrap long modality names to fit the left margin
-  Object.assign(o.yaxis6, {
-    tickmode: 'array',
-    tickvals: modPlotLabels,
-    ticktext: modPlotLabels.map(l => l.length > 12 ? l.replace(' ', '<br>') : l),
-  });
+  // wrap long species and modality names to fit the left margin
+  const wrap = labels => ({ tickmode: 'array', tickvals: labels, ticktext: labels.map(l => l.length > 12 ? l.replace(' ', '<br>') : l) });
+  Object.assign(o.yaxis5, wrap(spPlot));
+  Object.assign(o.yaxis6, wrap(modPlotLabels));
   // label every other year on panels b and c when the years would touch
   const years = Number(lastDate.slice(0, 4)) - 2019;
   if (plotW / years < 32) o.xaxis.dtick = o.xaxis2.dtick = 'M24';

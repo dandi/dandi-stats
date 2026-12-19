@@ -113,8 +113,7 @@ df = df.sort_values(
 ).reset_index(drop=True)
 df["species"] = df["species"].replace(species_replacement)
 
-# Unmapped "Latin name - Common name" species keep just the common name, so
-# the labels fit the plot
+# shorten unmapped "Latin - Common" species names to fit the plot
 def common_name(name):
     if isinstance(name, str) and " - " in name:
         common = name.split(" - ", 1)[1]

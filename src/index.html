@@ -474,7 +474,7 @@ const isMobile = () => mobileQuery.matches;
 const PANEL_A_ASPECT = 988 / 236;  // img/panel-a.svg
 const plotDiv = document.getElementById('plot');
 
-// plot height (px) of panels a-g; a's follows the width
+// plot heights (px) of panels a-g; a's follows the width
 const MOBILE_HEIGHTS = [null, 220, 220, 220, 220, 280, 260];
 
 function mobileOverrides() {
@@ -491,7 +491,7 @@ function mobileOverrides() {
 
   const o = {
     height: Math.round(total + margin.t + margin.b), margin, annotations: [],
-    // a drag mode blocks touch scrolling over the charts
+    // dragging blocks touch scrolling
     dragmode: false,
   };
   let px = 0;
@@ -504,7 +504,7 @@ function mobileOverrides() {
       o.images = [{ ...layout.images[0], x: leftEdge, y: y[1], sizex: W / plotW, sizey: y[1] - y[0] }];
       return;
     }
-    const n = i > 1 ? i : '';  // b uses xaxis/yaxis/legend, c xaxis2, ...
+    const n = i > 1 ? i : '';  // b: xaxis, c: xaxis2, ...
     const [xa, ya, lgName] = [`xaxis${n}`, `yaxis${n}`, `legend${n}`];
     o[xa] = { domain: [0, 1], tickfont: { size: 11 } };
     o[ya] = { domain: y, tickfont: { size: 11 } };
@@ -517,11 +517,11 @@ function mobileOverrides() {
       font: { size: 11 },
     };
   });
-  // wrap long species and modality names to fit the left margin
+  // wrap long names to fit the margin
   const wrap = labels => ({ tickmode: 'array', tickvals: labels, ticktext: labels.map(l => l.length > 12 ? l.replace(' ', '<br>') : l) });
   Object.assign(o.yaxis5, wrap(spPlot));
   Object.assign(o.yaxis6, wrap(modPlotLabels));
-  // label every other year on panels b and c when the years would touch
+  // every other year if the labels would touch
   const years = Number(lastDate.slice(0, 4)) - 2019;
   if (plotW / years < 32) o.xaxis.dtick = o.xaxis2.dtick = 'M24';
   return o;
@@ -535,7 +535,7 @@ function merge(base, over) {
   return out;
 }
 
-// a fresh copy each time, since Plotly mutates its layout
+// a copy, since Plotly mutates its layout
 const layoutFor = mobile => {
   const base = JSON.parse(JSON.stringify(layout));
   return mobile ? merge(base, mobileOverrides()) : base;
@@ -556,13 +556,12 @@ const downloadIcon = {
   path: 'M250,370 L80,210 L170,210 L170,60 L330,60 L330,210 L420,210 Z M60,420 L440,420 L440,470 L60,470 Z',
 };
 
-// downloads always use the 1300px desktop figure, rebuilt when on a phone;
-// on desktop the plot itself is exported so any zoom is kept
+// always the 1300px desktop figure; on desktop exported as shown, keeping zoom
 const downloadFigure = (gd, format) => Plotly.downloadImage(
   mobileLayout ? { data: JSON.parse(JSON.stringify(gd.data)), layout: layoutFor(false) } : gd,
   { format, filename: 'dandi_archive_summary', width: 1300, height: layout.height });
 
-// drag tools would block scrolling over the charts on touchscreens
+// drag tools block touch scrolling
 const touchDragTools = matchMedia('(hover: none)').matches ? ['zoom2d', 'pan2d', 'select2d', 'lasso2d'] : [];
 
 let mobileLayout = isMobile();
@@ -583,8 +582,7 @@ Plotly.newPlot('plot', traces, layoutFor(mobileLayout), {
     },
   ],
 }).then(gd => {
-  // rebuild the layout when the width changes; mobile browsers also fire
-  // height-only resizes while scrolling
+  // rebuild on width changes only (phones resize the height while scrolling)
   let resizeTimer;
   let lastWidth = plotDiv.clientWidth;
   window.addEventListener('resize', () => {
@@ -601,8 +599,7 @@ Plotly.newPlot('plot', traces, layoutFor(mobileLayout), {
     }, 150);
   });
 
-  // show values on tap, which Plotly skips with dragmode off; deferred so
-  // Plotly's own tap handling doesn't clear the label
+  // with dragmode off, show values on tap; deferred so Plotly doesn't clear them
   gd.addEventListener('click', e => {
     const target = e.target.closest('.nsewdrag[data-subplot]');
     if (!mobileLayout || !target) return;

@@ -488,7 +488,7 @@ const mobilePanels = [
 function mobileOverrides() {
   const margin = { t: 40, b: 10, l: 90, r: 12 };
   const W = plotDiv.clientWidth;
-  const plotW = Math.max(W - margin.l - margin.r, 1);
+  const plotW = W - margin.l - margin.r;
   const LABEL_H = 34;  // panel letter
   const AXIS_H  = 62;  // tick labels and axis title
   const heights = mobilePanels.map(p => p.h ?? W / PANEL_A_ASPECT);

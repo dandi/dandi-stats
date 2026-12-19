@@ -470,6 +470,7 @@ const layout = {
 
 // ---- mobile layout: panels stacked in one column ----
 const mobileQuery = window.matchMedia('(max-width: 700px)');  // same as the CSS
+const touchOnly = matchMedia('(hover: none)').matches;
 const isMobile = () => mobileQuery.matches;
 const PANEL_A_ASPECT = 988 / 236;  // img/panel-a.svg
 const plotDiv = document.getElementById('plot');
@@ -489,11 +490,7 @@ function mobileOverrides() {
   const toY = px => 1 - px / total;
   const leftEdge = -margin.l / plotW;  // container's left edge
 
-  const o = {
-    height: Math.round(total + margin.t + margin.b), margin, annotations: [],
-    // dragging blocks touch scrolling
-    dragmode: false,
-  };
+  const o = { height: Math.round(total + margin.t + margin.b), margin, annotations: [] };
   let px = 0;
   heights.forEach((h, i) => {
     o.annotations.push({ ...layout.annotations[i], x: leftEdge, y: toY(px), xanchor: 'left', yanchor: 'top', font: { size: 18 } });
@@ -538,6 +535,7 @@ function merge(base, over) {
 // a copy, since Plotly mutates its layout
 const layoutFor = mobile => {
   const base = JSON.parse(JSON.stringify(layout));
+  if (touchOnly) base.dragmode = false;  // dragging blocks touch scrolling
   return mobile ? merge(base, mobileOverrides()) : base;
 };
 
@@ -561,7 +559,6 @@ const downloadFigure = (gd, format) => Plotly.downloadImage(
   mobileLayout ? { data: JSON.parse(JSON.stringify(gd.data)), layout: layoutFor(false) } : gd,
   { format, filename: 'dandi_archive_summary', width: 1300, height: layout.height });
 
-const touchOnly = matchMedia('(hover: none)').matches;
 // drag tools block touch scrolling
 const touchDragTools = touchOnly ? ['zoom2d', 'pan2d', 'select2d', 'lasso2d'] : [];
 
@@ -603,7 +600,7 @@ Plotly.newPlot('plot', traces, layoutFor(mobileLayout), {
   // with dragmode off, show values on tap; deferred so Plotly doesn't clear them
   gd.addEventListener('click', e => {
     const target = e.target.closest('.nsewdrag[data-subplot]');
-    if (!mobileLayout || !target) return;
+    if (!touchOnly || !target) return;
     const ev = { target, clientX: e.clientX, clientY: e.clientY };
     setTimeout(() => Plotly.Fx.hover(gd, ev, target.dataset.subplot));
   });

@@ -556,7 +556,7 @@ const downloadIcon = {
   path: 'M250,370 L80,210 L170,210 L170,60 L330,60 L330,210 L420,210 Z M60,420 L440,420 L440,470 L60,470 Z',
 };
 
-// always the 1300px desktop figure; on desktop exported as shown, keeping zoom
+// download the 1300px desktop figure: rebuilt on phones, as shown on desktop (keeps zoom)
 const downloadFigure = (gd, format) => Plotly.downloadImage(
   mobileLayout ? { data: JSON.parse(JSON.stringify(gd.data)), layout: layoutFor(false) } : gd,
   { format, filename: 'dandi_archive_summary', width: 1300, height: layout.height });

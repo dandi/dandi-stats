@@ -560,11 +560,14 @@ const downloadFigure = (gd, format) => Plotly.downloadImage(
   { data: JSON.parse(JSON.stringify(gd.data)), layout: layoutFor(false) },
   { format, filename: 'dandi_archive_summary', width: 1300, height: layout.height });
 
+// drag tools would block scrolling over the charts on touchscreens
+const touchDragTools = matchMedia('(hover: none)').matches ? ['zoom2d', 'pan2d', 'select2d', 'lasso2d'] : [];
+
 let mobileLayout = isMobile();
 Plotly.newPlot('plot', traces, layoutFor(mobileLayout), {
   responsive: true,
   displayModeBar: true,
-  modeBarButtonsToRemove: ['toImage'],
+  modeBarButtonsToRemove: ['toImage', ...touchDragTools],
   modeBarButtonsToAdd: [
     {
       name: 'Download SVG',

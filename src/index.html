@@ -523,6 +523,9 @@ function mobileOverrides() {
     tickvals: modPlotLabels,
     ticktext: modPlotLabels.map(l => l.length > 12 ? l.replace(' ', '<br>') : l),
   });
+  // label every other year on panels b and c when the years would touch
+  const years = Number(lastDate.slice(0, 4)) - 2019;
+  if (plotW / years < 32) o.xaxis.dtick = o.xaxis2.dtick = 'M24';
   return o;
 }
 

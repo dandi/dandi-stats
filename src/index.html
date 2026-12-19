@@ -474,16 +474,8 @@ const isMobile = () => mobileQuery.matches;
 const PANEL_A_ASPECT = 988 / 236;  // img/panel-a.svg
 const plotDiv = document.getElementById('plot');
 
-// height (px), axes and legend of each panel, top to bottom
-const mobilePanels = [
-  { h: null },  // A: height follows the width
-  { h: 220, axes: ['xaxis',  'yaxis'],  legend: 'legend'  },  // B
-  { h: 220, axes: ['xaxis2', 'yaxis2'], legend: 'legend2' },  // C
-  { h: 220, axes: ['xaxis3', 'yaxis3'], legend: 'legend3' },  // D
-  { h: 220, axes: ['xaxis4', 'yaxis4'], legend: 'legend4' },  // E
-  { h: 280, axes: ['xaxis5', 'yaxis5'], legend: 'legend5' },  // F
-  { h: 260, axes: ['xaxis6', 'yaxis6'], legend: 'legend6' },  // G
-];
+// plot height (px) of panels a-g; a's follows the width
+const MOBILE_HEIGHTS = [null, 220, 220, 220, 220, 280, 260];
 
 function mobileOverrides() {
   const margin = { t: 40, b: 10, l: 90, r: 12 };
@@ -491,8 +483,8 @@ function mobileOverrides() {
   const plotW = W - margin.l - margin.r;
   const LABEL_H = 34;  // panel letter
   const AXIS_H  = 62;  // tick labels and axis title
-  const heights = mobilePanels.map(p => p.h ?? W / PANEL_A_ASPECT);
-  const gaps    = mobilePanels.map(p => p.axes ? AXIS_H : 16);
+  const heights = MOBILE_HEIGHTS.map(h => h ?? W / PANEL_A_ASPECT);
+  const gaps    = heights.map((_, i) => i ? AXIS_H : 16);
   const total   = heights.reduce((s, h, i) => s + LABEL_H + h + gaps[i], 0);
   const toY = px => 1 - px / total;
   const leftEdge = -margin.l / plotW;  // container's left edge
@@ -503,22 +495,23 @@ function mobileOverrides() {
     dragmode: false,
   };
   let px = 0;
-  mobilePanels.forEach((p, i) => {
+  heights.forEach((h, i) => {
     o.annotations.push({ ...layout.annotations[i], x: leftEdge, y: toY(px), xanchor: 'left', yanchor: 'top', font: { size: 18 } });
     px += LABEL_H;
-    const y = [toY(px + heights[i]), toY(px)];
-    px += heights[i] + gaps[i];
-    if (!p.axes) {
+    const y = [toY(px + h), toY(px)];
+    px += h + gaps[i];
+    if (!i) {
       o.images = [{ ...layout.images[0], x: leftEdge, y: y[1], sizex: W / plotW, sizey: y[1] - y[0] }];
       return;
     }
-    const [xa, ya] = p.axes;
+    const n = i > 1 ? i : '';  // b uses xaxis/yaxis/legend, c xaxis2, ...
+    const [xa, ya, lgName] = [`xaxis${n}`, `yaxis${n}`, `legend${n}`];
     o[xa] = { domain: [0, 1], tickfont: { size: 11 } };
     o[ya] = { domain: y, tickfont: { size: 11 } };
-    p.axes.forEach(a => { if (layout[a].title) o[a].title = { font: { size: 13 } }; });
+    [xa, ya].forEach(a => { if (layout[a].title) o[a].title = { font: { size: 13 } }; });
     // same corner as on desktop
-    const lg = layout[p.legend];
-    o[p.legend] = {
+    const lg = layout[lgName];
+    o[lgName] = {
       x: lg.xanchor === 'left' ? 0.02 : 1.0,
       y: lg.yanchor === 'top' ? y[1] : y[0] + 0.002,
       font: { size: 11 },

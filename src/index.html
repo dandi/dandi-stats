@@ -561,8 +561,9 @@ const downloadFigure = (gd, format) => Plotly.downloadImage(
   mobileLayout ? { data: JSON.parse(JSON.stringify(gd.data)), layout: layoutFor(false) } : gd,
   { format, filename: 'dandi_archive_summary', width: 1300, height: layout.height });
 
+const touchOnly = matchMedia('(hover: none)').matches;
 // drag tools block touch scrolling
-const touchDragTools = matchMedia('(hover: none)').matches ? ['zoom2d', 'pan2d', 'select2d', 'lasso2d'] : [];
+const touchDragTools = touchOnly ? ['zoom2d', 'pan2d', 'select2d', 'lasso2d'] : [];
 
 let mobileLayout = isMobile();
 Plotly.newPlot('plot', traces, layoutFor(mobileLayout), {
@@ -605,6 +606,11 @@ Plotly.newPlot('plot', traces, layoutFor(mobileLayout), {
     if (!mobileLayout || !target) return;
     const ev = { target, clientX: e.clientX, clientY: e.clientY };
     setTimeout(() => Plotly.Fx.hover(gd, ev, target.dataset.subplot));
+  });
+
+  // touchscreens have no mouse-out: tapping elsewhere clears the value
+  if (touchOnly) document.addEventListener('click', e => {
+    if (!e.target.closest('.nsewdrag')) Plotly.Fx.unhover(gd);
   });
 
   // The embargoed traces in B-E are drawn stacked on top of the open traces,

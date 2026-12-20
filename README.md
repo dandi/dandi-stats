@@ -14,7 +14,7 @@ Summary plots for the [DANDI Archive](https://dandiarchive.org), published at [s
 | [`data/timeseries.csv`](data/timeseries.csv) | Number of Dandisets and bytes added per month |
 | [`data/sizes.csv`](data/sizes.csv) | Histogram of the Dandiset sizes |
 | [`data/subjects.csv`](data/subjects.csv) | Histogram of the number of subjects per Dandiset |
-| [`data/species.csv`](data/species.csv) | Dandiset counts by species |
+| [`data/species.csv`](data/species.csv) | Dandiset counts by species, taken from the asset metadata (NWB files), else from `species_overrides` in `src/dandi_stats.py`, else from a BIDS `participants.tsv`. Each run prints the Dandisets that still have no species |
 | [`data/modalities.csv`](data/modalities.csv) | Dandiset counts by data modality |
 
 

@@ -162,6 +162,7 @@ function buildHistogram(rows) {
     widths:  sorted.map(b => b.width),
     open:    sorted.map(b => b.open),
     emb:     sorted.map(b => b.emb),
+    total:   sorted.map(b => b.open + b.emb),
   };
 }
 
@@ -248,13 +249,10 @@ const subjBarOffsets = subjBarWidths.map(w => -w / 2);
 const traceE_open = { type:'bar', name:'Open access',      x: subjHist.centers, y: subjHist.open,                     width: subjBarWidths, offset: subjBarOffsets, marker:{ color: OPEN_COLOR }, xaxis:'x4', yaxis:'y4', showlegend:true, legend:'legend4', hovertemplate:'%{y}<extra></extra>' };
 const traceE_emb  = { type:'bar', name:'Embargoed access', x: subjHist.centers, y: subjHist.emb,  base: subjHist.open, width: subjBarWidths, offset: subjBarOffsets, marker:{ color: EMB_COLOR  }, xaxis:'x4', yaxis:'y4', showlegend:true, legend:'legend4', hovertemplate:'%{y}<extra></extra>' };
 
-// Shared y-axis range for D and E
+// Shared y-axis range for D and E, with the top quarter left for the legend
 const cdDtick = 50;
-const cdRawMax = Math.max(
-  ...sizeHist.centers.map((_, i) => sizeHist.open[i] + sizeHist.emb[i]),
-  ...subjHist.centers.map((_, i) => subjHist.open[i] + subjHist.emb[i]),
-);
-const cdMax = Math.ceil(cdRawMax / cdDtick) * cdDtick;
+const LEGEND_BAND = 0.25;
+const cdMax = Math.ceil(Math.max(...sizeHist.total, ...subjHist.total) / (1 - LEGEND_BAND));
 
 // ---- Plot F: species bar chart ----
 const { open: openSp, emb: embSp } = buildAccessCounts(parseCSV(speciesText), 'species');
@@ -359,13 +357,12 @@ const layout = {
 
   images: [panelAImage],
 
-  // per-subplot legends (embargoed listed above open, matching the stacks)
-  legend:  { x: 0.01, y: 0.742, xanchor: 'left', yanchor: 'top', traceorder: 'reversed', font: { size: FS_TICK } },
-  legend2: { x: 0.59, y: 0.742, xanchor: 'left', yanchor: 'top', traceorder: 'reversed', font: { size: FS_TICK } },
-  legend3: { x: 0.40, y: 0.466, xanchor: 'right', yanchor: 'top', traceorder: 'reversed', font: { size: FS_TICK } },
-  legend4: { x: 1.00, y: 0.466, xanchor: 'right', yanchor: 'top', traceorder: 'reversed', font: { size: FS_TICK } },
-  legend5: { x: 0.40, y: 0.01, xanchor: 'right', yanchor: 'bottom', traceorder: 'reversed', font: { size: FS_TICK } },
-  legend6: { x: 1.00, y: 0.01, xanchor: 'right', yanchor: 'bottom', traceorder: 'reversed', font: { size: FS_TICK } },
+  legend:  { x: 0.01, y: 0.742, xanchor: 'left',  yanchor: 'top',    traceorder: 'reversed', font: { size: FS_TICK } },
+  legend2: { x: 0.60, y: 0.742, xanchor: 'left',  yanchor: 'top',    traceorder: 'reversed', font: { size: FS_TICK } },
+  legend3: { x: 0.01, y: 0.466, xanchor: 'left',  yanchor: 'top',    traceorder: 'reversed', font: { size: FS_TICK } },
+  legend4: { x: 0.99, y: 0.466, xanchor: 'right', yanchor: 'top',    traceorder: 'reversed', font: { size: FS_TICK } },
+  legend5: { x: 0.39, y: 0.01,  xanchor: 'right', yanchor: 'bottom', traceorder: 'reversed', font: { size: FS_TICK } },
+  legend6: { x: 0.99, y: 0.01,  xanchor: 'right', yanchor: 'bottom', traceorder: 'reversed', font: { size: FS_TICK } },
 
   annotations: [
     { text: '<b>a</b>', xref:'paper', yref:'paper', x:-0.107, y:1.03, showarrow:false, font:{size:FS_PANEL} },
@@ -510,7 +507,7 @@ function mobileOverrides() {
     // same corner as on desktop
     const lg = layout[lgName];
     o[lgName] = {
-      x: lg.xanchor === 'left' ? 0.02 : 1.0,
+      x: lg.xanchor === 'left' ? 0.02 : 0.98,
       y: lg.yanchor === 'top' ? y[1] : y[0] + 0.002,
       font: { size: 11 },
     };

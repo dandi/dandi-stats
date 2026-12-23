@@ -20,8 +20,8 @@ bin_left,bin_right,access,count
 2.4,2.53,OPEN,6
 2.53,2.67,OPEN,1
 2.67,2.8,OPEN,1
-2.8,2.93,OPEN,2
-2.93,3.07,OPEN,2
+2.8,2.93,OPEN,1
+2.93,3.07,OPEN,3
 3.07,3.2,OPEN,1
 3.2,3.33,OPEN,0
 3.33,3.47,OPEN,0
